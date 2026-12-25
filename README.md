@@ -17,6 +17,16 @@
 
 BitFlyerのAPI設定やトレード実行の処理はコメントアウトしています。
 
+## APIキーの設定(本番稼働する場合)
+
+`.env.example` をコピーして `.env` を作り、BitflyerのAPIキーを書きます。
+
+```
+cp .env.example .env
+```
+
+環境変数 `BITFLYER_API_KEY` と `BITFLYER_API_SECRET` で直接設定することもできます。`.env` はGitの管理対象外です。
+
 ## 実行方法
 ### 開発
 

@@ -18,6 +18,7 @@
   "dependencies": {
     "axios": "^0.36.0",
     "ccxt": "^1.25.31",
+    "dotenv": "^16.6.1",
     "moment": "^2.31.0",
     "timer": "^1.0.1"
   }
