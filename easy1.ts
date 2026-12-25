@@ -1,6 +1,6 @@
 import ccxt from 'ccxt'
-import axios from 'axios'
 import config from './config'
+import { createCandleFetcher, OHLC } from './candles'
 
 (async () => {
 
@@ -39,9 +39,9 @@ import config from './config'
   // トレード情報の初期化
   let tradeStatus: TradeStatus = { side: 'NONE', volume: 0, price: 0 }
 
-  // CryptWatchから返ってくるレスポンス(ローソク足)情報の型
-  // [タイムスタンプ,始値,高値,安値,終値,出来高,不明]
-  type OHLC<T> = [T, T, T, T, T, T, T]
+  // 5分足のローソク足を取得する関数
+  // 本数は、SMAの期間 + まだ確定していない現在の足
+  const fetchCandles = createCandleFetcher(symbol, 300, PERIOD + 1)
 
   // カウンター
   let counter = 0
@@ -52,9 +52,15 @@ import config from './config'
   while(true) {
 
     // 5分足のローソク足データを取得
-    // periodsの値は秒数
-    const response = await axios.get('https://api.cryptowat.ch/markets/bitflyer/btcfxjpy/ohlc?periods=300')
-    const ohlc: OHLC<number>[] = response.data.result[300]
+    // 失敗した場合は売買せず、10秒後にやり直す
+    let ohlc: OHLC[]
+    try {
+      ohlc = await fetchCandles()
+    } catch(e) {
+      console.log('ローソク足の取得に失敗しました', e.message)
+      await sleep(10 * 1000)
+      continue
+    }
 
     // 現在の単純移動平均価格
     const currentAverage = sma(-1, PERIOD, ohlc)
@@ -172,7 +178,7 @@ import config from './config'
 
   // 価格データから終値の価格配列を作る
   // https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Array/map
-  function prices(ohlc: OHLC<number>[]): number[] {
+  function prices(ohlc: OHLC[]): number[] {
     return ohlc.map((item) => item[4])
   }
 
@@ -181,7 +187,7 @@ import config from './config'
   // https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
   // period 期間n
   //
-  function sma(index: number, period: number, ohlc: OHLC<number>[]): number {
+  function sma(index: number, period: number, ohlc: OHLC[]): number {
     index = Math.abs(index)
 
     let array = prices(ohlc).reverse()
