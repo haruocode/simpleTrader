@@ -56,7 +56,7 @@ import { createCandleFetcher, OHLC } from './candles'
     let ohlc: OHLC[]
     try {
       ohlc = await fetchCandles()
-    } catch(e) {
+    } catch(e: any) {
       console.log('ローソク足の取得に失敗しました', e.message)
       await sleep(10 * 1000)
       continue
@@ -207,7 +207,7 @@ import { createCandleFetcher, OHLC } from './candles'
   }
 
   function sleep(time: number) {
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       setTimeout(() => {
         resolve();
       }, time);
