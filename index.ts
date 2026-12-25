@@ -57,7 +57,7 @@ import moment from 'moment'
     let ohlc: OHLC[]
     try {
       ohlc = await fetchCandles()
-    } catch(e) {
+    } catch(e: any) {
       console.log('ローソク足の取得に失敗しました', e.message)
       await sleep(10 * 1000)
       continue
